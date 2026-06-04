@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraBMI — Premium Health & Fitness Dashboard</title>
+    <!-- Meta Tags for SEO -->
+    <meta name="description" content="Calculate your Body Mass Index (BMI) with AuraBMI. Get personalized diet, exercise, and lifestyle recommendations, track your health history, and export reports to PDF.">
+    <meta name="keywords" content="BMI Calculator, Body Mass Index, health tracker, weight loss, ideal weight, diet suggestions, fitness dashboard">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- html2pdf.js for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Background Decorative Gradients -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <h1>Aura<span>BMI</span></h1>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon moon-icon"></i>
+                    <i class="fa-solid fa-sun sun-icon"></i>
+                </button>
+                <button id="history-btn" class="btn-secondary" aria-label="Open History Log">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>History</span>
+                </button>
+            </div>
+        </header>
+        <!-- Main Content Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Panel: Form Input -->
+            <section class="panel-card input-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Health Metrics</h2>
+                    <p>Enter your measurements to analyze your health profile.</p>
+                </div>
+                <!-- Unit System Toggle -->
+                <div class="unit-toggle-wrapper">
+                    <button type="button" class="unit-btn active" id="btn-metric" data-unit="metric">Metric (cm, kg)</button>
+                    <button type="button" class="unit-btn" id="btn-imperial" data-unit="imperial">Imperial (ft/in, lbs)</button>
+                </div>
+                <!-- Form Section -->
+                <form id="bmi-form" novalidate>
+                    <!-- Gender Selector -->
+                    <div class="gender-selector">
+                        <label class="gender-card male">
+                            <input type="radio" name="gender" value="male" checked>
+                            <div class="gender-content">
+                                <i class="fa-solid fa-mars"></i>
+                                <span>Male</span>
+                            </div>
+                        </label>
+                        <label class="gender-card female">
+                            <input type="radio" name="gender" value="female">
+                            <div class="gender-content">
+                                <i class="fa-solid fa-venus"></i>
+                                <span>Female</span>
+                            </div>
+                        </label>
+                    </div>
+                    <!-- Height Input Group -->
+                    <div class="input-group-wrapper" id="height-input-container">
+                        <div class="input-label-row">
+                            <label for="height-metric">Height</label>
+                            <span class="unit-hint" id="height-unit-label">cm</span>
+                        </div>
+                        
+                        <!-- Metric height input -->
+                        <div class="input-field-container metric-only">
+                            <i class="fa-solid fa-arrows-up-down input-icon"></i>
+                            <input type="number" id="height-metric" name="height_metric" placeholder="e.g. 175" min="50" max="300" required>
+                            <div class="error-msg" id="err-height-metric">Please enter a height between 50 and 300 cm.</div>
+                        </div>
+                        <!-- Imperial height input -->
+                        <div class="input-field-container imperial-only hidden">
+                            <i class="fa-solid fa-arrows-up-down input-icon"></i>
+                            <div class="split-inputs">
+                                <div class="split-item">
+                                    <input type="number" id="height-ft" name="height_ft" placeholder="ft" min="1" max="9">
+                                    <span class="split-label">ft</span>
+                                </div>
+                                <div class="split-item">
+                                    <input type="number" id="height-in" name="height_in" placeholder="in" min="0" max="11">
+                                    <span class="split-label">in</span>
+                                </div>
+                            </div>
+                            <div class="error-msg" id="err-height-imperial">Please enter valid feet (1-9) and inches (0-11).</div>
+                        </div>
+                    </div>
+                    <!-- Weight Input Group -->
+                    <div class="input-group-wrapper">
+                        <div class="input-label-row">
+                            <label for="weight-input">Weight</label>
+                            <span class="unit-hint" id="weight-unit-label">kg</span>
+                        </div>
+                        <div class="input-field-container">
+                            <i class="fa-solid fa-weight-scale input-icon"></i>
+                            <input type="number" id="weight-input" name="weight" placeholder="e.g. 70" min="5" max="500" required step="0.1">
+                            <div class="error-msg" id="err-weight">Please enter a weight between 5 and 500.</div>
+                        </div>
+                    </div>
+                    <!-- Age Input Group -->
+                    <div class="input-group-wrapper">
+                        <div class="input-label-row">
+                            <label for="age-input">Age</label>
+                            <span class="unit-hint">years</span>
+                        </div>
+                        <div class="input-field-container">
+                            <i class="fa-solid fa-calendar-days input-icon"></i>
+                            <input type="number" id="age-input" name="age" placeholder="e.g. 25" min="2" max="120" required>
+                            <div class="error-msg" id="err-age">Please enter an age between 2 and 120.</div>
+                        </div>
+                    </div>
+                    <!-- Form Controls -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="btn-calculate">
+                            <span>Calculate BMI</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button type="button" class="btn-ghost" id="btn-reset" aria-label="Reset Calculator">
+                            <i class="fa-solid fa-arrow-rotate-left"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <!-- Right Panel: Results & Dashboard -->
+            <section class="panel-card results-panel empty-state" id="results-panel">
+                <!-- Empty State Content -->
+                <div class="results-empty" id="results-empty-view">
+                    <div class="illustration-box">
+                        <svg viewBox="0 0 200 200" class="empty-illustration">
+                            <circle cx="100" cy="100" r="80" stroke="var(--primary-glow)" stroke-width="4" stroke-dasharray="10 15" fill="none" opacity="0.3" class="spinning-circle"></circle>
+                            <path d="M 60,110 A 50,50 0 0,1 140,110" stroke="var(--text-muted)" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"></path>
+                            <line x1="100" y1="110" x2="70" y2="80" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"></line>
+                            <circle cx="100" cy="110" r="10" fill="var(--card-border)"></circle>
+                        </svg>
+                    </div>
+                    <h3>Your Dashboard Awaits</h3>
+                    <p>Enter your details and click Calculate to view your BMI, body weight analysis, health category, and customized recommendations.</p>
+                </div>
+                <!-- Loading State -->
+                <div class="loading-state hidden" id="results-loading-view">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <p>Analyzing metrics and building your plan...</p>
+                </div>
+                <!-- Result Content (Populated dynamically) -->
+                <div class="results-content hidden" id="results-filled-view">
+                    
+                    <!-- Report Header (Used for PDF export as well) -->
+                    <div id="pdf-report-container" class="report-container">
+                        
+                        <div class="report-pdf-header hidden">
+                            <div class="logo-area">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                                <h2>AuraBMI Report</h2>
+                            </div>
+                            <span class="report-date" id="report-date-string"></span>
+                        </div>
+                        <!-- Top row: score and circle meter -->
+                        <div class="results-top-row">
+                            <div class="gauge-card">
+                                <div class="gauge-container">
+                                    <svg class="bmi-gauge" viewBox="0 0 200 120" id="gauge-svg">
+                                        <!-- Gauge Track Background arcs -->
+                                        <!-- Underweight (Blue): 0 to 45 deg -->
+                                        <!-- Normal (Green): 45 to 95 deg -->
+                                        <!-- Overweight (Orange): 95 to 135 deg -->
+                                        <!-- Obese (Red): 135 to 180 deg -->
+                                        <path d="M20,110 A 80,80 0 0,1 180,110" fill="none" stroke="var(--gauge-track)" stroke-width="12" stroke-linecap="round" />
+                                        <path id="gauge-arc-under" d="M20,110 A 80,80 0 0,1 60,50" fill="none" stroke="#2563eb" stroke-width="14" stroke-linecap="round" opacity="0.3"/>
+                                        <path id="gauge-arc-normal" d="M60,50 A 80,80 0 0,1 110,30" fill="none" stroke="#10b981" stroke-width="14" opacity="0.3"/>
+                                        <path id="gauge-arc-over" d="M110,30 A 80,80 0 0,1 150,55" fill="none" stroke="#f59e0b" stroke-width="14" opacity="0.3"/>
+                                        <path id="gauge-arc-obese" d="M150,55 A 80,80 0 0,1 180,110" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" opacity="0.3"/>
+                                        
+                                        <!-- Active Gauge Pointer (Arrow/Line) -->
+                                        <line id="gauge-needle" x1="100" y1="110" x2="100" y2="35" stroke="var(--needle-color)" stroke-width="4" stroke-linecap="round" />
+                                        <circle cx="100" cy="110" r="10" fill="var(--needle-center)" />
+                                    </svg>
+                                    <div class="gauge-labels">
+                                        <span>15</span>
+                                        <span>18.5</span>
+                                        <span>25</span>
+                                        <span>30</span>
+                                        <span>40</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="score-card">
+                                <span class="score-sub">Your Body Mass Index</span>
+                                <span class="score-value" id="res-bmi-val">24.2</span>
+                                <span class="category-badge green" id="res-category-badge">Normal Weight</span>
+                            </div>
+                        </div>
+                        <!-- Progress Bar Mini-visual -->
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-bar-ticks">
+                                <div class="tick tick-under" style="width: 37%;">Under</div>
+                                <div class="tick tick-normal" style="width: 25%;">Normal</div>
+                                <div class="tick tick-over" style="width: 18%;">Over</div>
+                                <div class="tick tick-obese" style="width: 20%;">Obese</div>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" id="res-progress-fill"></div>
+                            </div>
+                        </div>
+                        <!-- Dashboard Stats / Weights -->
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-weight-scale"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Current Weight</span>
+                                    <span class="stat-value" id="stat-curr-weight">--</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Ideal Weight</span>
+                                    <span class="stat-value" id="stat-ideal-weight">--</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-arrows-left-right-to-line"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Healthy Range</span>
+                                    <span class="stat-value" id="stat-healthy-range">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Recommendations Tabs -->
+                        <div class="recommendations-container">
+                            <div class="section-title">
+                                <h3><i class="fa-solid fa-briefcase-medical"></i> Personalized Recommendations</h3>
+                            </div>
+                            <div class="recommendation-tabs">
+                                <button type="button" class="rec-tab-btn active" data-tab="diet">
+                                    <i class="fa-solid fa-apple-whole"></i> Diet
+                                </button>
+                                <button type="button" class="rec-tab-btn" data-tab="exercise">
+                                    <i class="fa-solid fa-dumbbell"></i> Exercise
+                                </button>
+                                <button type="button" class="rec-tab-btn" data-tab="lifestyle">
+                                    <i class="fa-solid fa-bed"></i> Lifestyle
+                                </button>
+                            </div>
+                            
+                            <div class="rec-tab-content-wrapper">
+                                <div class="rec-tab-pane active" id="pane-diet">
+                                    <ul class="rec-list" id="diet-rec-list">
+                                        <!-- Diet suggestions dynamic -->
+                                    </ul>
+                                </div>
+                                <div class="rec-tab-pane" id="pane-exercise">
+                                    <ul class="rec-list" id="exercise-rec-list">
+                                        <!-- Exercise suggestions dynamic -->
+                                    </ul>
+                                </div>
+                                <div class="rec-tab-pane" id="pane-lifestyle">
+                                    <ul class="rec-list" id="lifestyle-rec-list">
+                                        <!-- Lifestyle suggestions dynamic -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div> <!-- End of PDF Area -->
+                    <!-- Actions Card for Result Logging / Saving -->
+                    <div class="actions-card">
+                        <button type="button" class="btn-success" id="btn-save-log">
+                            <i class="fa-solid fa-bookmark"></i> Save to History
+                        </button>
+                        <button type="button" class="btn-action" id="btn-export-pdf">
+                            <i class="fa-solid fa-file-pdf"></i> Export PDF
+                        </button>
+                        <button type="button" class="btn-action" id="btn-share">
+                            <i class="fa-solid fa-share-nodes"></i> Share Results
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <!-- History Modal overlay -->
+        <dialog class="history-dialog" id="history-modal">
+            <div class="dialog-content">
+                <div class="dialog-header">
+                    <h2><i class="fa-solid fa-clock-rotate-left"></i> BMI History Log</h2>
+                    <button type="button" class="btn-close-dialog" id="close-history-btn" aria-label="Close dialog">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="dialog-body">
+                    <!-- History Empty State -->
+                    <div class="history-empty" id="history-empty-state">
+                        <i class="fa-solid fa-folder-open empty-icon"></i>
+                        <p>No logged computations yet. Save your calculations to view progress logs.</p>
+                    </div>
+                    <!-- History Items Wrapper -->
+                    <div class="history-list-wrapper hidden" id="history-list-container">
+                        <div class="history-actions-row">
+                            <span class="history-count" id="history-count-text">0 logs saved</span>
+                            <button type="button" class="btn-danger-text" id="btn-clear-history">
+                                <i class="fa-solid fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <ul class="history-list" id="history-items-list">
+                            <!-- Dynamic history cards go here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+        <!-- Success Toast Notification -->
+        <div class="toast-notification hidden" id="toast">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toast-message">Success! Log saved.</span>
+        </div>
+    </div>
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
